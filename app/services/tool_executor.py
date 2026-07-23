@@ -1,20 +1,49 @@
 import json
 
+from app.services.tool_registry import TOOL_REGISTRY
+
+
 
 class ToolExecutor:
 
-    @staticmethod
-    def execute(tool_call):
 
-        if tool_call.function.name == "get_horoscope":
+    async def execute(
+        self,
+        tool_call
+    ):
 
-            args = json.loads(tool_call.function.arguments)
 
-            return {
-                "tool_call_id": tool_call.id,
-                "content": {
-                    "horoscope": f"{args['sign']}: Next Tuesday you will befriend a baby otter."
-                }
-            }
+        tool_name = tool_call.name
 
-        raise ValueError("Unknown Tool")
+
+        tool_function = TOOL_REGISTRY.get(
+            tool_name
+        )
+
+
+        if tool_function is None:
+
+            raise Exception(
+                f"Unknown tool: {tool_name}"
+            )
+
+
+        arguments = json.loads(
+            tool_call.arguments
+        )
+
+
+        result = await tool_function(
+            **arguments
+        )
+
+
+        return {
+
+            "type": "function_call_output",
+
+            "call_id": tool_call.call_id,
+
+            "output": json.dumps(result)
+
+        }

@@ -1,9 +1,9 @@
 from fastapi import FastAPI
 
-from app.endpoint import router as tool
+from app.api.chat_router import router
 
 
-app = FastAPI(title="Tool Calling Demo",
-    version="1.0.0",)
+app = FastAPI(title="Tool Calling Agent")
 
-app.include_router(tool)
+
+app.include_router(router)
