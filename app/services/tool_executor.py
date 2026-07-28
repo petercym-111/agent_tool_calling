@@ -28,6 +28,9 @@ from app.services.tool_registry import TOOL_REGISTRY
 # 这是真正执行tool 的module
 # LLM service 只负责workflow/orchestration， tool executor 只负责执行tools
 
+class UnknownToolError(Exception): # customize specific error for unknown tool
+    pass
+
 class ToolExecutor:
 
     async def execute(
@@ -51,7 +54,7 @@ class ToolExecutor:
         if tool_function is None:
 
             # Failed when a model requests a name that was not exposed/ not in the registry list.
-            raise Exception(
+            raise UnknownToolError(
                 f"Unknown tool: {tool_name}"
             )
 
