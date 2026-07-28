@@ -33,8 +33,9 @@ class LLMService:
         # messages, etc.) so the second Responses API call can continue
         # from the exact same conversation state.
         input_items = response.output
-        # response.output 不是「一个回答」，而是 LLM 在一轮推理中，可能产生一个或多个 events。 因此 response.output 包括所有 events
-
+        # “Response API” 里的 response.output 不是单单只有 text「一个回答」，而是 LLM 在一轮推理中，可能产生一个或多个 events。 因此 response.output 包括所有 events
+        # 包括的 event 可能有： message, function_call, reasoning, computer_call, image_generation_call。 LLM 执行整个推理步骤所产生/调用的所有 event/动作。
+        # 比如你叫它输出 message 罢了， event 可能只有 message， 但 tool calling 包含很多调用， 所以 message 还是 function calling 这些在哪一步进行了， 没人知道。 因此需要 loop
 
         # Each tool output becomes a separate function-call-output event for
         # the next model turn.  Multiple independent calls are supported.
