@@ -1,4 +1,5 @@
 import json
+import asyncio
 
 from app.services.tool_registry import TOOL_REGISTRY
 
@@ -29,6 +30,9 @@ from app.services.tool_registry import TOOL_REGISTRY
 # LLM service 只负责workflow/orchestration， tool executor 只负责执行tools
 
 class UnknownToolError(Exception): # customize specific error for unknown tool
+    pass
+
+class ToolTimeoutError(Exception):
     pass
 
 class ToolExecutor:
@@ -68,9 +72,21 @@ class ToolExecutor:
         # This parses serialized arguments into keyword arguments.  Strict
         # schema mode helps, but production code should still catch
         # JSONDecodeError and validate values server-side before execution.
-        result = await tool_function(
-            **arguments
-        )
+        # This parses serialized arguments into keyword arguments.  Strict
+        # schema mode helps, but production code should still catch
+        # JSONDecodeError and validate values server-side before execution.
+        try:  # 如果整个 coroutine 一直没有响应超过 10秒，就会出现 error。 weather API 只是其中一个步骤
+            result = await asyncio.wait_for(
+
+                tool_function(**arguments),
+                timeout=10
+            )
+
+        except asyncio.TimeoutError:
+
+            raise ToolTimeoutError(
+                f"{tool_name} timed out."
+            )
 
         return { # return back to Response API not user
 
