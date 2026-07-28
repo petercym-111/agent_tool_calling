@@ -5,7 +5,7 @@ tools = [
     # model may request but does not execute anything; execution is separately
     # restricted by `TOOL_REGISTRY`, so both modules must stay synchronized.
     {
-        "type": "function",
+        "type": "function", # *注意：这是目前OpenAI 的格式不代表别的厂商也一样。 这里必须定义为 type： function。 不然 LLM 不知道这个tool 是 function call。 response.output 也不会返回 function call
 
         "name": "get_weather", # 这个必须100%跟 tool_registry 里的名字（registry key）一模一样，不然就会 KeyError。就算这里写weather ，但registry 里写 get_weather。 依然是不match的。
 
