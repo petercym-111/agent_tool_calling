@@ -1,6 +1,7 @@
 import json
 import asyncio
 
+
 from app.services.tool_registry import TOOL_REGISTRY
 
 # Workflow for getting weather
@@ -29,6 +30,9 @@ from app.services.tool_registry import TOOL_REGISTRY
 # 这是真正执行tool 的module
 # LLM service 只负责workflow/orchestration， tool executor 只负责执行tools
 
+
+
+
 class UnknownToolError(Exception): # customize specific error for unknown tool
     pass
 
@@ -36,6 +40,8 @@ class ToolTimeoutError(Exception):
     pass
 
 class ToolExecutor:
+
+    TOOL_TIMEOUT = 10  # seconds
 
     async def execute(
         self,
@@ -79,14 +85,17 @@ class ToolExecutor:
             result = await asyncio.wait_for(
 
                 tool_function(**arguments),
-                timeout=10
+                timeout = self.TOOL_TIMEOUT
             )
 
-        except asyncio.TimeoutError:
+        except asyncio.TimeoutError as e:
 
             raise ToolTimeoutError(
-                f"{tool_name} timed out."
-            )
+
+                f"Tool '{tool_name}' timed out after "
+                f"{self.TOOL_TIMEOUT} seconds."
+
+            ) from e  # 让 log 显示更多有用的错误信息
 
         return { # return back to Response API not user
 
