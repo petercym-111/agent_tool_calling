@@ -1,6 +1,6 @@
 import json
 import asyncio
-
+import logging
 
 from app.services.tool_registry import TOOL_REGISTRY
 
@@ -31,7 +31,11 @@ from app.services.tool_registry import TOOL_REGISTRY
 # LLM service 只负责workflow/orchestration， tool executor 只负责执行tools
 
 
+logger = logging.getLogger(__name__) # 把 error 保存进 python 的 log 里
 
+
+class ToolExecutionError(Exception):
+    pass
 
 class UnknownToolError(Exception): # customize specific error for unknown tool
     pass
@@ -96,6 +100,19 @@ class ToolExecutor:
                 f"{self.TOOL_TIMEOUT} seconds."
 
             ) from e  # 让 log 显示更多有用的错误信息
+
+        except Exception as e:
+
+            logger.exception(  # logger 得到的信息更多，例如： 记录完整 Stack Trace， 记录 Original Exception (from e) 再输出到日志
+
+                "Unexpected error while executing tool '%s'",
+                tool_name,
+            )
+
+            raise ToolExecutionError(
+
+                "Tool execution failed."
+            ) from e
 
         return { # return back to Response API not user
 
