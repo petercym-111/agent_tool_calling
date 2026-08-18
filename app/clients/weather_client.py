@@ -1,14 +1,14 @@
 import httpx
 
-
 class WeatherClient:
-
 
     async def get_coordinates(
         self,
         location: str
     ):
 
+        # Open-Meteo forecasts need coordinates, so the first request converts
+        # the user-friendly place name into the provider's required format.
         async with httpx.AsyncClient() as client:
 
             response = await client.get(
@@ -21,7 +21,9 @@ class WeatherClient:
 
             data = response.json()
 
-
+            # `count=1` chooses the provider's top match.  This is concise for
+            # an MVP but can select the wrong city; production UX should handle
+            # ambiguous or empty `results` explicitly.
             result = data["results"][0]
 
             return {
@@ -29,17 +31,17 @@ class WeatherClient:
                 "longitude": result["longitude"]
             }
 
-
     async def get_weather(
         self,
         location: str,
         units: str
     ):
 
+        # The tool contract uses friendly units; normalize them at the provider
+        # boundary rather than leaking provider-specific values to the schema.
         coordinates = await self.get_coordinates(
             location
         )
-
 
         temperature_unit = (
             "fahrenheit"
@@ -47,7 +49,9 @@ class WeatherClient:
             else "celsius"
         )
 
-
+        # Per-request clients are simple and close resources automatically. At
+        # meaningful traffic, inject a shared AsyncClient at app lifespan to
+        # reuse its connection pool.
         async with httpx.AsyncClient() as client:
 
             response = await client.get(
@@ -62,7 +66,8 @@ class WeatherClient:
 
             data = response.json()
 
-
+            # Return a stable, small domain payload instead of the entire API
+            # response; this reduces coupling and limits model interpretation.
             return {
                 "location": location,
                 "temperature": data["current_weather"]["temperature"],
