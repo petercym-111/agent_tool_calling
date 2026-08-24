@@ -24,6 +24,11 @@ class WordClient:
         # Validate filename
         # -----------------------------------------
 
+        if not content.strip():
+            raise ValueError(
+                "Document content cannot be empty."
+            )
+
         if not filename.endswith(".docx"):
             filename = f"{filename}.docx"
 

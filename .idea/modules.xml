@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/agent_tool_calling.iml" filepath="$PROJECT_DIR$/.idea/agent_tool_calling.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/agent_tool_call_testing.iml" filepath="$PROJECT_DIR$/.idea/agent_tool_call_testing.iml" />
     </modules>
   </component>
 </project>
