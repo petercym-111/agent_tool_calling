@@ -21,7 +21,9 @@ class AgentLoopLimitError(Exception):
 
 class LLMService:
 
-    MAX_ITERATIONS = 5
+    MAX_ITERATIONS = 5 # can be access by instance object "self.MAX_ITERATIONS" or directly class attribute "LLMService.MAX_ITERATIONS"
+                       # But using class attribute can change the state of the origin value, so it's not recommend
+                       # using instance object will not change its origin value, as it just apply to one specific object
 
     def __init__(self):
 
@@ -85,7 +87,24 @@ class LLMService:
             print("OUTPUT:")
             print(response.output)
 
-            ...
+            for index, item in enumerate(response.output):
+                print(
+                    f"\n--- OUTPUT ITEM {index} ---"
+                )
+
+                print(
+                    "TYPE:",
+                    item.type,
+                )
+
+                print(
+                    item.model_dump_json(
+                        indent=2,
+                        exclude_none=True,
+                    )
+                )
+
+
 
             # -----------------------------------------
             # Convert SDK output objects into
@@ -94,7 +113,8 @@ class LLMService:
             # These are required for preserving
             # Agent State in the next iteration.
             # -----------------------------------------
-
+            # # 1. 转换数据格式，创建新的字典列表
+            # # 此时还没有修改 input_items
             response_output = [ # 把 OpenAI Python SDK 返回的 Pydantic object 转换成普通 Python dict，方便后续作为 JSON request body 再发送给 Responses API。
                 item.model_dump(
                     exclude_none=True
@@ -129,6 +149,7 @@ class LLMService:
             # etc.
             # -----------------------------------------
 
+            # 2. 把这些字典逐个加入当前 chat 的历史列表
             input_items.extend(response_output) # 把 response.output 里面的多个 elements 追加到 input_items 这个 Python list 中, 把上一轮模型 output 纳入下一轮 state
 
             # -----------------------------------------
@@ -153,6 +174,7 @@ class LLMService:
                     input_items.append(tool_result)
 
                 continue
+                # 3. 如果还有tool_call就进入下一轮循环时，把更新后的历史再次发送给模型（上面的response）
 
                 # -----------------------------------------
                 # ToolExecutor already returns a normal dict

@@ -1,6 +1,7 @@
 import json
 import asyncio
 import logging
+import httpx
 
 from app.services.tool_registry import TOOL_REGISTRY
 
@@ -94,11 +95,10 @@ class ToolExecutor:
                 timeout = self.TOOL_TIMEOUT
             )
 
-        except asyncio.TimeoutError as e:
+        except (asyncio.TimeoutError, httpx.TimeoutException) as e:
 
             raise ToolTimeoutError(
-                f"Tool '{tool_name}' timed out after "
-                f"{self.TOOL_TIMEOUT} seconds."
+                f"Tool '{tool_name}' timed out."
             ) from e # 让 log 显示更多有用的错误信息
 
 
